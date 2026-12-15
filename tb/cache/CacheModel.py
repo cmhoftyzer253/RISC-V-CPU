@@ -1,5 +1,5 @@
 import math
-from CacheResultTransaction import StatusEnum, CacheResultTransaction
+from tb.cache.d_cache.DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
 
 Writeback = tuple[int, list[int]]
 
@@ -11,7 +11,7 @@ class CacheLine:
         self.data = []
 
     def __str__(self):
-        string = f"V: {self.valid}, D: {self.dirty}, Tag: {hex(self.tag)}"
+        string = f"V: {self.valid}, D: {self.dirty}, Tag: {hex(self.tag)}, "
         string += "Data: " + "".join(f"{entry:016x}" for entry in self.data)
         return string
 
@@ -85,16 +85,16 @@ class Cache:
 
     def splitaddr(self, addr):
         """
-        produce tag, set index, line entry number from address
+        Produce tag, set index, line entry number from address
         """
-        tag = addr >> (self.setlen + self.offsetlen) & int('1'*self.taglen, 2)
-        setnum = (addr >> self.offsetlen) & int('1'*self.setlen, 2)
-        offset = addr & int('1'*self.offsetlen, 2)
+        tag = (addr >> (self.setlen + self.offsetlen)) & ((1 << self.taglen) - 1)
+        setnum = (addr >> self.offsetlen) & ((1 << self.setlen) - 1)
+        offset = addr & ((1 << self.offsetlen) - 1)
         entrynum = offset // self.bytesperentry
         return tag, setnum, entrynum
 
-    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF) -> CacheResultTransaction:
-        res = CacheResultTransaction()
+    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF) -> DCacheResponseTransaction:
+        res = DCacheResponseTransaction()
         tag, setnum, entrynum = self.splitaddr(addr)
         bitmask = self.write_bitmask(bytemask)
 
@@ -107,7 +107,7 @@ class Cache:
                     line.writeentry(entrynum, bitmask, data)
 
                 res.accesstype = StatusEnum.H
-                res.data = None if write else line.data[entrynum]
+                res.loaddata = None if write else line.data[entrynum]
                 return res
 
         for waynum in range(self.numways):

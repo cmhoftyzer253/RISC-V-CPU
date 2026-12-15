@@ -2,4 +2,4 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
-tb/cache/** -linguist-vnedored
+tb/cache/** -linguist-vendored

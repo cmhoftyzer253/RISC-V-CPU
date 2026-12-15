@@ -126,7 +126,7 @@ class Cache:
                     line.writeentry(entrynum, bitmask, data)
 
                 res.accesstype = StatusEnum.R
-                res.data = None if write else line.data[entrynum]
+                res.loaddata = None if write else line.data[entrynum]
                 res.refilladdr = baseaddr
                 return res
 

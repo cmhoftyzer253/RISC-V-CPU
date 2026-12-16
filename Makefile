@@ -3,8 +3,13 @@ VIVADO 		?= vivado
 JOBS 		?= 
 BUILD_ARGS 	?= 
 
+VIVADO_HOME ?= /mnt/c/Xilinx/Vivado/2024.2
+DCACHE_RUN_DIR ?= $(HOME)/sim_build/RISC-V-CPU/dcache
+SEED ?= 1
+WAVES ?= 0
+
 .PHONY: lint lint-strict lint-top lint-strict-top lint-core lint-strict-core lint-bus lint-strict-bus \
-		project synth impl bit clean-vivado
+		project synth impl bit clean-vivado test-dcache
 
 lint: lint-top
 
@@ -44,3 +49,10 @@ synth impl bit: $(XPR)
 
 clean-vivado:
 	rm -rf build/vivado build/reports build/logs build/riscv_cpu.bit build/riscv_cpu.ltx .Xil
+
+# Run cocotb from Linux storage so generated C++, results and waves stay there.
+test-dcache:
+	@mkdir -p "$(DCACHE_RUN_DIR)"
+	+$(MAKE) -C "$(DCACHE_RUN_DIR)" -f "$(abspath tb/cache/dcache/Makefile)" \
+		VIVADO_HOME="$(VIVADO_HOME)" VERILATOR="$(VERILATOR)" \
+		SEED="$(SEED)" WAVES="$(WAVES)" sim

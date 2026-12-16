@@ -1,5 +1,5 @@
 import math
-from tb.cache.dcache.DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
+from DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
 
 Writeback = tuple[int, list[int]]
 

@@ -1,5 +1,5 @@
 import cocotb
-from cocotb.triggers import FallingEdge, RisingEdge, First, ReadOnly, Timer
+from cocotb.triggers import FallingEdge, RisingEdge, select, ReadOnly, Timer
 from pyuvm import uvm_driver
 
 from DCacheCommandTransaction import CacheOp
@@ -32,18 +32,7 @@ class DCacheMControlDriver(uvm_driver):
             await RisingEdge(dut.clk)
             await Timer(1, unit="ns")
 
-            drive_task = cocotb.start_soon(self.drive_mcontrol())
-            reset_task = cocotb.start_soon(self.reset_watch())
-
-            try: 
-                await First(drive_task, reset_task)
-
-            finally:
-                drive_task.cancel()
-                reset_task.cancel()
-
-                await drive_task.complete
-                await reset_task.complete
+            await select(self.drive_mcontrol(), self.reset_watch())
 
             if self.mcontrol_active:
                 self.seq_item_port.item_done()

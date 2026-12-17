@@ -1,5 +1,5 @@
 import cocotb
-from cocotb.triggers import RisingEdge, FallingEdge, First, ReadOnly, Timer
+from cocotb.triggers import RisingEdge, FallingEdge, select, ReadOnly, Timer
 from pyuvm import uvm_driver
 
 class DCacheAxiLoadDriver(uvm_driver):
@@ -33,18 +33,7 @@ class DCacheAxiLoadDriver(uvm_driver):
             await RisingEdge(dut.clk)
             await Timer(1, unit="ns")
 
-            drive_task = cocotb.start_soon(self.drive_transactions())
-            reset_task = cocotb.start_soon(self.reset_watch())
-
-            try:
-                await First(drive_task, reset_task)
-
-            finally:
-                drive_task.cancel()
-                reset_task.cancel()
-
-                await drive_task.complete
-                await reset_task.complete
+            await select(self.drive_transactions(), self.reset_watch())
 
             if self.load_active:
                 self.seq_item_port.item_done()

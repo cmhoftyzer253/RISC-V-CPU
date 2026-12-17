@@ -17,3 +17,10 @@ lint_off -rule UNUSEDSIGNAL -file "*rtl/bus/*" -match "*'hsize_i'*"
 lint_off -rule UNUSEDSIGNAL -file "*rtl/bus/*" -match "*'hburst_i'*"
 
 lint_off -rule UNUSEDSIGNAL -file "*/ahb_boot_rom.sv" -match "*'hwdata_i'*"
+
+lint_off -rule IEEEMAYDEPRECATE -file "*/xpm_memory.sv"
+lint_off -rule WIDTHEXPAND -file "*/xpm_memory.sv"
+lint_off -rule WIDTHTRUNC -file "*/xpm_memory.sv"
+lint_off -rule REALCVT -file "*/xpm_memory.sv"
+lint_off -rule CASEINCOMPLETE -file "*/xmp_memory.sv"
+lint_off -rule ZERODLY -file "*/xpm_memory.sv"

@@ -1,5 +1,5 @@
 from pyuvm import uvm_sequence
-from tb.cache.AxiLoadTransaction import AxiLoadTransaction
+from AxiLoadTransaction import AxiLoadTransaction
 
 class DCacheAxiLoadSequence(uvm_sequence):
     def __init__(self, name="DCacheAxiLoadSequence"):

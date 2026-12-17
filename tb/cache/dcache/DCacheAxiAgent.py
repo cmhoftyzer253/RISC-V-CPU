@@ -23,7 +23,7 @@ class DCacheAxiAgent(uvm_agent):
         if self.agent_config is None:
             raise RuntimeError("AXI_AGENT: Failed to get DCacheAxiAgentConfig")
 
-        if self.agent_config == uvm_active_passive_enum.UVM_ACTIVE:
+        if self.agent_config.is_active == uvm_active_passive_enum.UVM_ACTIVE:
             self.load_sequencer = uvm_sequencer.create("load_sequencer", self)
             self.store_sequencer = uvm_sequencer.create("store_sequencer", self)
 

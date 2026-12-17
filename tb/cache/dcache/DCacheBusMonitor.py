@@ -2,8 +2,8 @@ from cocotb.triggers import FallingEdge, ReadOnly
 from cocotb.simtime import get_sim_time
 from pyuvm import uvm_analysis_port, uvm_monitor
 
-from tb.cache.AxiLoadBurst import AxiLoadBurst
-from tb.cache.AxiStoreBurst import AxiStoreBurst
+from AxiLoadBurst import AxiLoadBurst
+from AxiStoreBurst import AxiStoreBurst
 
 class DCacheBusMonitor(uvm_monitor):
     def __init__(self, name, parent):

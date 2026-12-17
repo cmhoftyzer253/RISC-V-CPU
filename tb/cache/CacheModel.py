@@ -1,5 +1,5 @@
 import math
-from tb.cache.dcache.DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
+from DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
 
 Writeback = tuple[int, list[int]]
 
@@ -154,7 +154,7 @@ class Cache:
         if write:
             line.writeentry(entrynum, bitmask, data)
 
-        res.data = None if write else line.data[entrynum]
+        res.loaddata = None if write else line.data[entrynum]
         res.refilladdr = baseaddr
         return res
 

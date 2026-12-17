@@ -41,10 +41,10 @@ VIVADOPATH			?= /mnt/c/Xilinx/Vivado/2024.2
 XPMMEM_MODEL		:= $(VIVADOPATH)/data/ip/xpm/xpm_memory/hdl/xpm_memory.sv
 
 dcache_TOP			:= d_cache
-dcache_SOURCES		:= $(RTL_PKG_SRCS) $(XPMMEM_MODEL) rtl/mem/d_cache.sv
+dcache_SOURCES		:= sim/verilator/lint.vlt $(RTL_PKG_SRCS) $(XPMMEM_MODEL) rtl/mem/d_cache.sv
 dcache_PYTHONPATHS	:= tb/cache/dcache tb/cache
 dcache_MODULES 		:= DCacheTestbench
-dcache_EXTRA_ARGS	:= 
+dcache_EXTRA_ARGS	:= --timing
 
 # Vivado flow
 # -----------------------------------------------------------------------------------------------------------------------

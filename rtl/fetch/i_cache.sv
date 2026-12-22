@@ -59,9 +59,9 @@ module i_cache
     logic                   hit;
     logic                   miss;
 
-    logic                   flush;
-    logic                   exc;
+    logic                   invalid;
     logic                   invalidate;
+    logic                   exc;
 
     logic [6:0]             PLRU_rd_set;
     logic [6:0]             nxt_PLRU_hit;
@@ -78,7 +78,7 @@ module i_cache
     logic [2:0]             beat_cnt;
     logic [2:0]             way_fill_q;
 
-    logic                   flush_ff;
+    logic                   invalid_ff;
     logic                   invalidate_ff;
     logic                   exc_ff;
 
@@ -182,7 +182,7 @@ module i_cache
 
     always_ff @(posedge clk) begin
         if (~resetn) begin
-            flush_ff        <=  1'b0;
+            invalid_ff      <=  1'b0;
             invalidate_ff   <=  1'b0;
             exc_ff          <=  1'b0;
 
@@ -200,11 +200,14 @@ module i_cache
         end else begin
             case (state) 
                 IC_RUN: begin
-                    if (hit && !flush_i) begin
+                    if (hit) begin
                         PLRU_tree[indexF]               <=  nxt_PLRU_hit;
                     end
                     if (!miss && ifu_ready_i) begin
-                        pcF     <=  pc_i;
+                        pcF         <=  pc_i;
+                        invalid_ff  <=  1'b0;
+                    end else begin
+                        invalid_ff  <=  invalid;
                     end
                     if (miss) begin
                         way_fill_q                      <=  nxt_way_fill;
@@ -219,15 +222,15 @@ module i_cache
                     end
                 end
                 IC_REFILL_REQ: begin
-                    flush_ff        <=  flush_ff || flush_i;
-                    invalidate_ff   <=  invalidate_ff || invalidate_i;
+                    invalid_ff      <=  invalid;
+                    invalidate_ff   <=  invalidate;
 
                     if (arready_i)
                         state       <=  IC_REFILL;
                 end
                 IC_REFILL: begin
-                    flush_ff        <=  flush_ff || flush_i;
-                    invalidate_ff   <=  invalidate_ff || invalidate_i;
+                    invalid_ff      <=  invalid;
+                    invalidate_ff   <=  invalidate;
 
                     if (rvalid_i) begin
                         if (offsetF[3:1] == beat_cnt)
@@ -238,6 +241,13 @@ module i_cache
                         if ((beat_cnt == 3'd7) || rlast_i) begin
                             beat_cnt    <=  3'd0;
 
+                            if (invalidate)
+                                valid   <=  '0;
+                            else if (!(exc_ff || exc)) begin
+                                valid[way_fill_q][indexF]   <=  1'b1;
+                                PLRU_tree[indexF]           <=  nxt_PLRU_refill;
+                            end
+
                             state       <=  IC_REFILL_DONE;
                         end else begin
                             beat_cnt    <=  beat_cnt + 3'd1;
@@ -245,25 +255,21 @@ module i_cache
                     end
                 end
                 IC_REFILL_DONE: begin
-                    if (invalidate || flush || ifu_ready_i) begin
+                    invalid_ff      <=  invalid;
+                    invalidate_ff   <=  1'b0;
+
+                    if (invalidate)
+                        valid       <=  '0;
+
+                    if (ifu_ready_i) begin
                         instr_hold      <=  32'h0;
-                        invalidate_ff   <=  1'b0;
-                        flush_ff        <=  1'b0;
+                        invalid_ff      <=  1'b0;
                         exc_ff          <=  1'b0;
 
                         pcF             <=  pc_i;
 
-                        if (invalidate) begin
-                            valid       <=  '0;
-                        end else if (!exc_ff) begin
-                            valid[way_fill_q][indexF]   <=  1'b1;
-
-                            PLRU_tree[indexF]   <=  nxt_PLRU_refill;
-                        end
-                    end
-
-                    if (invalidate || flush || ifu_ready_i)
                         state           <=  IC_RUN;
+                    end
                 end
             endcase
         end
@@ -291,9 +297,11 @@ module i_cache
         for (int w=0; w<8; w++)
             if (hit_1h[w]) hit_way = w[2:0];
 
+        invalid             =   invalid_ff || flush_i || invalidate_i;
+
         hit_raw             =   |hit_1h;
-        hit                 =   hit_raw && !stop_fillline_i && !invalidate_i && resetn_q_i;
-        miss                =   !hit_raw && !stop_fillline_i && !flush_i && !invalidate_i && resetn_q_i;
+        hit                 =   hit_raw && !stop_fillline_i && !invalid && resetn_q_i;
+        miss                =   !hit_raw && !stop_fillline_i && !invalid && resetn_q_i;
 
         instr_sel           =   data_sel ? load_data[63:32] : load_data[31:0];
     end
@@ -329,8 +337,8 @@ module i_cache
         nxt_way_fill        =   way_fill_evict ? way_fill_PLRU : way_fill_invalid;
     end
 
-    //invalidate logic 
-    assign invalidate = invalidate_ff || invalidate_i;
+    //invalidate logic
+    assign invalidate       =   invalidate_ff || invalidate_i;
 
     always_comb begin
         case (state)
@@ -373,7 +381,6 @@ module i_cache
 
         exc_valid_o         =   1'b0;
 
-        flush               =   flush_ff || flush_i;
         exc                 =   rvalid_i && ((rresp_i != AXI_OKAY) || (rid_i != ID_IFU) || (rlast_i ^ (beat_cnt == 3'd7)));
 
         case (state)
@@ -413,12 +420,12 @@ module i_cache
             IC_REFILL_DONE: begin
                 ic_ready_o              =   1'b1;
                 
-                tag_rd_en               =   invalidate || flush || ifu_ready_i;
+                tag_rd_en               =   ifu_ready_i;
                 tag_rd_addr             =   index;
-                data_rd_en              =   invalidate || flush || ifu_ready_i;
+                data_rd_en              =   ifu_ready_i;
                 data_rd_addr            =   data_index;
 
-                if (!(flush_ff || invalidate)) begin
+                if (!invalid) begin
                     instr_o             =   instr_hold;
                     instr_valid_o       =   1'b1;
 

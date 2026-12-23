@@ -200,7 +200,7 @@ module i_cache
         end else begin
             case (state) 
                 IC_RUN: begin
-                    if (hit) begin
+                    if (hit && ifu_ready_i) begin
                         PLRU_tree[indexF]               <=  nxt_PLRU_hit;
                     end
                     if (!miss && ifu_ready_i) begin
@@ -245,7 +245,6 @@ module i_cache
                                 valid   <=  '0;
                             else if (!(exc_ff || exc)) begin
                                 valid[way_fill_q][indexF]   <=  1'b1;
-                                PLRU_tree[indexF]           <=  nxt_PLRU_refill;
                             end
 
                             state       <=  IC_REFILL_DONE;
@@ -267,6 +266,9 @@ module i_cache
                         exc_ff          <=  1'b0;
 
                         pcF             <=  pc_i;
+
+                        if (!invalid && !exc_ff)
+                            PLRU_tree[indexF]   <=  nxt_PLRU_refill;
 
                         state           <=  IC_RUN;
                     end

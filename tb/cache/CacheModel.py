@@ -1,5 +1,5 @@
 import math
-from DCacheResponseTransaction import StatusEnum, DCacheResponseTransaction
+from CacheResponseTransaction import StatusEnum, CacheResponseTransaction
 
 Writeback = tuple[int, list[int]]
 
@@ -93,8 +93,8 @@ class Cache:
         entrynum = offset // self.bytesperentry
         return tag, setnum, entrynum
 
-    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF) -> DCacheResponseTransaction:
-        res = DCacheResponseTransaction()
+    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF, update_plru=True) -> CacheResponseTransaction:
+        res = CacheResponseTransaction()
         tag, setnum, entrynum = self.splitaddr(addr)
         bitmask = self.write_bitmask(bytemask)
 
@@ -102,7 +102,9 @@ class Cache:
             line = self.ways[waynum][setnum]
             if line.tag == tag and line.valid:
                 line.dirty = line.dirty or write
-                self.update_pLRU(waynum, setnum)
+                if update_plru:
+                    self.update_pLRU(waynum, setnum)
+
                 if write:
                     line.writeentry(entrynum, bitmask, data)
 
@@ -116,7 +118,8 @@ class Cache:
                 line.tag = tag
                 line.valid = True
                 line.dirty = write
-                self.update_pLRU(waynum, setnum)
+                if update_plru:
+                    self.update_pLRU(waynum, setnum)
 
                 baseaddr = (tag << (self.setlen + self.offsetlen)) | (setnum << self.offsetlen)
                 lineentries = [self.mem.get(baseaddr + i*self.bytesperentry, 0) for i in range(self.entriesperline)]
@@ -150,7 +153,9 @@ class Cache:
         baseaddr = (tag << (self.setlen + self.offsetlen)) | (setnum << self.offsetlen)
         lineentries = [self.mem.get(baseaddr + i*self.bytesperentry, 0) for i in range(self.entriesperline)]
         line.data = lineentries
-        self.update_pLRU(victim, setnum)
+        if update_plru:
+            self.update_pLRU(victim, setnum)
+            
         if write:
             line.writeentry(entrynum, bitmask, data)
 

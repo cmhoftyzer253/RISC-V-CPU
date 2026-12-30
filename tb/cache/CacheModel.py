@@ -93,7 +93,7 @@ class Cache:
         entrynum = offset // self.bytesperentry
         return tag, setnum, entrynum
 
-    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF, update_plru=True) -> CacheResponseTransaction:
+    def cacheaccess(self, addr, data=None, write=False, bytemask=0xFF, access_killed=False) -> CacheResponseTransaction:
         res = CacheResponseTransaction()
         tag, setnum, entrynum = self.splitaddr(addr)
         bitmask = self.write_bitmask(bytemask)
@@ -102,14 +102,14 @@ class Cache:
             line = self.ways[waynum][setnum]
             if line.tag == tag and line.valid:
                 line.dirty = line.dirty or write
-                if update_plru:
+                if not access_killed:
                     self.update_pLRU(waynum, setnum)
 
                 if write:
                     line.writeentry(entrynum, bitmask, data)
 
                 res.accesstype = StatusEnum.H
-                res.loaddata = None if write else line.data[entrynum]
+                res.loaddata = None if write or access_killed else line.data[entrynum]
                 return res
 
         for waynum in range(self.numways):
@@ -118,7 +118,7 @@ class Cache:
                 line.tag = tag
                 line.valid = True
                 line.dirty = write
-                if update_plru:
+                if not access_killed:
                     self.update_pLRU(waynum, setnum)
 
                 baseaddr = (tag << (self.setlen + self.offsetlen)) | (setnum << self.offsetlen)
@@ -129,7 +129,7 @@ class Cache:
                     line.writeentry(entrynum, bitmask, data)
 
                 res.accesstype = StatusEnum.R
-                res.loaddata = None if write else line.data[entrynum]
+                res.loaddata = None if write or access_killed else line.data[entrynum]
                 res.refilladdr = baseaddr
                 return res
 
@@ -153,13 +153,13 @@ class Cache:
         baseaddr = (tag << (self.setlen + self.offsetlen)) | (setnum << self.offsetlen)
         lineentries = [self.mem.get(baseaddr + i*self.bytesperentry, 0) for i in range(self.entriesperline)]
         line.data = lineentries
-        if update_plru:
+        if not access_killed:
             self.update_pLRU(victim, setnum)
             
         if write:
             line.writeentry(entrynum, bitmask, data)
 
-        res.loaddata = None if write else line.data[entrynum]
+        res.loaddata = None if write or access_killed else line.data[entrynum]
         res.refilladdr = baseaddr
         return res
 

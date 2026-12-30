@@ -32,7 +32,7 @@ class DCacheCommandMonitor(uvm_component):
             self.logger.debug("%s", cmd)
             self.cmd_ap.write(cmd)
 
-    async def monitor_commands(self, dut):
+    async def monitor_commands(self, dut) -> DCacheCommandTransaction:
         while True:
             await FallingEdge(dut.clk)
             await ReadOnly()

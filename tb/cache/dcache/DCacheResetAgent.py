@@ -1,4 +1,4 @@
-from pyuvm import ConfigDB, uvm_agent, uvm_sequencer
+from pyuvm import ConfigDB, uvm_active_passive_enum, uvm_agent, uvm_sequencer
 from DCacheResetDriver import DCacheResetDriver
 
 class DCacheResetAgent(uvm_agent):
@@ -18,8 +18,8 @@ class DCacheResetAgent(uvm_agent):
             raise RuntimeError("RESET_AGENT: Failed to get DCacheResetAgentConfig")
 
         self.sequencer = uvm_sequencer.create("sequencer", self)
-        self.driver = DCacheResetDriver.create("driver", self)
 
+        self.driver = DCacheResetDriver.create("driver", self)
         self.driver.agent_config = self.agent_config
 
     def connect_phase(self):

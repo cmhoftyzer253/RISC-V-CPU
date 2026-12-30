@@ -17,7 +17,7 @@ class DCacheResultAgent(uvm_agent):
         self.agent_config = ConfigDB().get(self, "", "DCacheResultAgentConfig", default=None)
 
         if self.agent_config is None:
-            raise RuntimeError("RESULT_AGENT: Failed to get DCacheResultAgentConfig")
+            raise RuntimeError("RESULT_AGENT: failed to get DCacheResultAgentConfig")
 
         if self.agent_config.is_active == uvm_active_passive_enum.UVM_ACTIVE:
             self.sequencer = uvm_sequencer.create("sequencer", self)

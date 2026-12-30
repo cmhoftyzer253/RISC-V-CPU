@@ -22,7 +22,7 @@ class DCacheEnv(uvm_env):
 
         self.dut = ConfigDB().get(self, "", "dut", default=None)
         if self.dut is None:
-            raise RuntimeError("ENV: Failed to get dut")
+            raise RuntimeError("ENV: failed to get dut")
 
         mem = ConfigDB().get(self, "", "mem", default=None)
         if mem is None:
@@ -36,7 +36,7 @@ class DCacheEnv(uvm_env):
         self.axi_config.dut = self.dut
         self.cmd_config.dut = self.dut
         self.reset_config.dut = self.dut
-        self.result_config.dut = self.dut
+        self.res_config.dut = self.dut
 
         self.axi_config.mem = mem
 

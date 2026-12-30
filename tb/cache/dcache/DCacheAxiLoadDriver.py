@@ -116,8 +116,8 @@ class DCacheAxiLoadDriver(uvm_driver):
                 await RisingEdge(dut.clk)
                 await Timer(1, unit="ns")
 
+            dut.arready_i.value = 0
             dut.rvalid_i.value = 0
-            dut.rlast_i.value = 0
 
             self.seq_item_port.item_done()
             self.load_active = False

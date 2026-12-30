@@ -6,9 +6,9 @@ from CacheModel import Cache
 
 from AxiLoadBurst import AxiLoadBurst
 from AxiStoreBurst import AxiStoreBurst
-from DCacheResetEvent import DCacheResetEvent
+from CacheResetEvent import CacheResetEvent
 from DCacheCommandTransaction import CacheOp
-from DCacheResponseTransaction import DCacheResponseTransaction, StatusEnum
+from CacheResponseTransaction import CacheResponseTransaction, StatusEnum
 from DCacheResultTransaction import CmdOutcome
 
 class ErrorType(Enum):
@@ -39,7 +39,7 @@ class DCacheScoreboard(uvm_scoreboard):
         model_mem = ConfigDB().get(self, "", "model_mem", default=None)
 
         if model_mem is None:
-            raise RuntimeError("SCOREBOARD: Failed to get model_mem")
+            raise RuntimeError("SCOREBOARD: failed to get model_mem")
 
         self.model = Cache(bytesperentry=8, numways=8, numsets=64, addrlen=64, taglen=52, mem=model_mem)
 
@@ -47,7 +47,7 @@ class DCacheScoreboard(uvm_scoreboard):
         while True:
             res = await self.res_fifo.get()
 
-            if isinstance(res, DCacheResetEvent):
+            if isinstance(res, CacheResetEvent):
                 self.handle_reset(res)
                 continue
 
@@ -148,7 +148,7 @@ class DCacheScoreboard(uvm_scoreboard):
             causes.append(f"{numerrors} errors found in {self.numcmds} test commands")
 
         self.logger.info(f"SCOREBOARD SUMMARY: ran {self.numcmds} test commands with {numerrors} errors")
-        assert not fail, f"DCache Testbench Failed: {', '.join(causes)}"
+        assert not fail, f"DCache Testbench failed: {', '.join(causes)}"
 
     def handle_reset(self, reset):
         """
@@ -226,13 +226,13 @@ class DCacheScoreboard(uvm_scoreboard):
             return
 
         if rtl_response != model_response:
-            self.errors[ErrorType.MISMATCH] += 1
             self.logger.error("\n".join([
                 "SCOREBOARD ERROR: LOAD/STORE CacheOp mismatch",
                 f"cmd={cmd}",
                 f"rtl_response:\n{rtl_response}",
                 f"model_response:\n{model_response}"
             ]))
+            self.errors[ErrorType.MISMATCH] += 1
         return 
     
     def check_stopped(self, cmd, res, axibursts):
@@ -402,11 +402,11 @@ class DCacheScoreboard(uvm_scoreboard):
         self.model.invalidate()
         return
 
-    def build_response(self, res, axibursts, interrupted=False) -> DCacheResponseTransaction | None:
+    def build_response(self, res, axibursts, interrupted=False) -> CacheResponseTransaction | None:
         """
-        Build DCacheResponseTransaction based on RTL activity to compare with model
+        Build CacheResponseTransaction based on RTL activity to compare with model
         """
-        response = DCacheResponseTransaction.create("response")
+        response = CacheResponseTransaction.create("response")
         response.loaddata = res.loaddata
 
         if len(axibursts) == 0:

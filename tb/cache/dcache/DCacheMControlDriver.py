@@ -23,6 +23,7 @@ class DCacheMControlDriver(uvm_driver):
 
     async def run_phase(self):
         dut = self.agent_config.dut
+        
         dut.stop_cacheop_i.value = 0
         dut.dc_advance_i.value = 1
 

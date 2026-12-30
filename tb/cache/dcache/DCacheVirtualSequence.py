@@ -20,7 +20,7 @@ class DCacheVirtualSequence(uvm_sequence):
         seqr = self.sequencer
         dut = ConfigDB().get(seqr, "", "dut", default=None)
         if dut is None:
-            raise RuntimeError("VIRTUAL_SEQUENCE: Failed to get dut")
+            raise RuntimeError("VIRTUAL_SEQUENCE: failed to get dut")
 
         axiload_sequence = DCacheAxiLoadSequence.create("axiload_sequence")
         axistore_sequence = DCacheAxiStoreSequence.create("axistore_sequence")

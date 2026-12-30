@@ -4,7 +4,7 @@ from pyuvm import uvm_analysis_port, uvm_component
 
 from DCacheCommandTransaction import CacheOp
 from DCacheResultTransaction import DCacheResultTransaction, CmdOutcome
-from DCacheResetEvent import DCacheResetEvent
+from CacheResetEvent import CacheResetEvent
 
 class DCacheResultMonitor(uvm_component):
     def __init__(self, name, parent):
@@ -35,7 +35,7 @@ class DCacheResultMonitor(uvm_component):
         while True:
             enterM = await self.wait_enterM(dut)
 
-            if isinstance(enterM, DCacheResetEvent):
+            if isinstance(enterM, CacheResetEvent):
                 res = enterM 
                 reset_occurred = True
 
@@ -50,16 +50,15 @@ class DCacheResultMonitor(uvm_component):
             if reset_occurred:
                 while dut.resetn.value != 1:
                     await RisingEdge(dut.resetn)
-
                 await FallingEdge(dut.clk)
                 await ReadOnly()
 
-    async def wait_enterM(self, dut) -> DCacheResetEvent | tuple[CacheOp, int]:
+    async def wait_enterM(self, dut) -> CacheResetEvent | tuple[CacheOp, int]:
         while True:
             simtime = get_sim_time("step")
 
             if dut.resetn.value != 1:
-                reset = DCacheResetEvent.create("reset")
+                reset = CacheResetEvent.create("reset")
                 reset.reset_time = simtime
                 return reset
 

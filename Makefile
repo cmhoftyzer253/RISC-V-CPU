@@ -4,7 +4,7 @@ JOBS 				?=
 BUILD_ARGS 			?= 
 
 RTL_PKG_SRCS		:= rtl/utils/cpu_defines.sv rtl/utils/cpu_types.sv rtl/utils/cpu_utils.sv
-TESTS 				:= dcache
+TESTS 				:= dcache icache
 
 .PHONY: lint lint-strict lint-top lint-strict-top lint-core lint-strict-core lint-bus lint-strict-bus \
 		project synth impl bit clean-vivado \
@@ -45,6 +45,12 @@ dcache_SOURCES		:= sim/verilator/lint.vlt $(RTL_PKG_SRCS) $(XPMMEM_MODEL) rtl/me
 dcache_PYTHONPATHS	:= tb/cache/dcache tb/cache
 dcache_MODULES 		:= DCacheTestbench
 dcache_EXTRA_ARGS	:= --timing
+
+icache_TOP			:= i_cache
+icache_SOURCES 		:= sim/verilator/lint.vlt $(RTL_PKG_SRCS) $(XPMMEM_MODEL) rtl/fetch/i_cache.sv
+icache_PYTHONPATHS	:= tb/cache/icache tb/cache
+icache_MODULES 		:= ICacheTestbench
+icache_EXTRA_ARGS	:= --timing
 
 # Vivado flow
 # -----------------------------------------------------------------------------------------------------------------------

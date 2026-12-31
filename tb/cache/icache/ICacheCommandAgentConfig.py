@@ -5,4 +5,4 @@ class ICacheCommandAgentConfig(uvm_object):
         super().__init__(name)
 
         self.dut = None
-        self.is_active = uvm_active_passive_enum
+        self.is_active = uvm_active_passive_enum.UVM_ACTIVE

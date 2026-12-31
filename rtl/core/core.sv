@@ -107,6 +107,9 @@ module core (
     logic [63:0]            rs1_dataD;
     logic [63:0]            rs2_dataD;
 
+    logic [63:0]            rs1_dataE;
+    logic [63:0]            rs2_dataE;
+
     logic [63:0]            opr_aE;
     logic [63:0]            opr_bE;
 

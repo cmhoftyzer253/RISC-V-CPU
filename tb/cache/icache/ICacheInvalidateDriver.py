@@ -30,4 +30,8 @@ class ICacheInvalidateDriver(uvm_driver):
 
             dut.invalidate_i.value = 1
 
+            await RisingEdge(dut.clk)
+            await Timer(1, unit="ns")
+            dut.invalidate_i.value = 0
+
             self.seq_item_port.item_done()

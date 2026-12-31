@@ -56,6 +56,8 @@ module pipeline
     input logic [63:0]      rs2_dataD_i,
 
     //E interface
+    output logic [63:0]     rs1_dataE_o,
+    output logic [63:0]     rs2_dataE_o,
     output logic [63:0]     opr_aE_o,
     output logic [63:0]     opr_bE_o,
     output logic            word_opE_o,
@@ -536,6 +538,9 @@ module pipeline
 
     //outputs to E
     always_comb begin
+        rs1_dataE_o     =   rs1_dataE;
+        rs2_dataE_o     =   rs2_dataE;
+        
         case (opa_selE)
             RS1: opr_aE_o   =   rs1_dataE;
             PC: opr_aE_o    =   pcE;

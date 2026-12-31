@@ -308,6 +308,8 @@ module core (
         .exc_codeD_i            (exc_codeD),
         .rs1_dataD_i            (rs1_dataD),
         .rs2_dataD_i            (rs2_dataD),
+        .rs1_dataE_o            (rs1_dataE),
+        .rs2_dataE_o            (rs2_dataE),
         .opr_aE_o               (opr_aE),
         .opr_bE_o               (opr_bE),
         .word_opE_o             (word_opE),
@@ -476,8 +478,8 @@ module core (
     );
 
     branch_control u_branch_control (
-        .opr_a_i                (opr_aE),
-        .opr_b_i                (opr_bE),
+        .opr_a_i                (rs1_dataE),
+        .opr_b_i                (rs2_dataE),
         .branch_en_i            (branch_enE),
         .branch_op_i            (branch_opE),
         .branch_taken_o         (branch_takenE)  

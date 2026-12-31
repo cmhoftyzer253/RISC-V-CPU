@@ -24,7 +24,7 @@ class ICacheFControlDriver(uvm_driver):
         dut = self.agent_config.dut
 
         dut.stop_fillline_i.value = 0
-        dut.ifu_ready_i = 1
+        dut.ifu_ready_i.value = 1
 
         while True:
             while dut.resetn.value != 1:

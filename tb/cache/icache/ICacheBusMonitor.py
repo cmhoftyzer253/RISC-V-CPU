@@ -16,7 +16,7 @@ class ICacheBusMonitor(uvm_monitor):
         self.bus_ap = uvm_analysis_port("bus_ap", self)
 
     def end_of_elaboration_phase(self):
-        super.end_of_elaboration_phase()
+        super().end_of_elaboration_phase()
 
         if self.agent_config is None:
             raise RuntimeError("BUS_MONITOR: agent_config is None")

@@ -17,7 +17,7 @@ class ICacheResetAgent(uvm_agent):
         if self.agent_config is None:
             raise RuntimeError("RESET_AGENT: failed to get ICacheResetAgentConfig")
 
-        if self.agent_config.is_active == uvm_active_passive_enum.IS_ACTIVE:
+        if self.agent_config.is_active == uvm_active_passive_enum.UVM_ACTIVE:
             self.sequencer = uvm_sequencer.create("sequencer", self)
 
             self.driver = ICacheResetDriver.create("driver", self)
@@ -26,5 +26,5 @@ class ICacheResetAgent(uvm_agent):
     def connect_phase(self):
         super().connect_phase()
 
-        if self.agent_config.is_active == uvm_active_passive_enum.IS_ACTIVE:
+        if self.agent_config.is_active == uvm_active_passive_enum.UVM_ACTIVE:
             self.driver.seq_item_port.connect(self.sequencer.seq_item_export)

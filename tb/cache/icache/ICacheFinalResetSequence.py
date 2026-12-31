@@ -8,5 +8,7 @@ class ICacheFinalResetSequence(uvm_sequence):
     async def body(self):
         reset = ICacheResetTransaction.create("finalreset")
 
-        #TODO: decide how to generate ICacheResetTransaction fields for final reset
-        #TODO: self.start_item(reset), set fields, self.finish_item(reset)
+        await self.start_item(reset)
+        reset.reset_delay = 1
+        reset.reset_duration = 100
+        await self.finish_item(reset)

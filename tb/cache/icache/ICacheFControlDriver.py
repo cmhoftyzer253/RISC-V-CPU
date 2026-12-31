@@ -68,7 +68,7 @@ class ICacheFControlDriver(uvm_driver):
             elif int(dut.ic_ready_o.value) == 1 and ready_delay > 0:
                 ready_delay -= 1
 
-            dut.stop_fillline.value = fcontrol.stop_filline
+            dut.stop_fillline_i.value = fcontrol.stop_fillline
             dut.ifu_ready_i.value = int(ready_delay == 0)
 
     async def reset_watch(self):

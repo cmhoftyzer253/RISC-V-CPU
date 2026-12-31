@@ -7,7 +7,7 @@ class ICacheInvalidateSequence(uvm_sequence):
 
     async def body(self):
         while True:
-            invalidate = ICacheInvalidateTransaction
+            invalidate = ICacheInvalidateTransaction.create("invalidate")
 
             await self.start_item(invalidate)
             invalidate.randomize()

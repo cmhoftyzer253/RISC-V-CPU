@@ -26,4 +26,4 @@ class ICacheFlushTransaction(uvm_transaction):
         self.flush_delay = random.choices(
             [0, random.randint(1, 3), random.randint(4, 25)],
             weights=[60, 30, 10]
-        )
+        )[0]

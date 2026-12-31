@@ -42,16 +42,20 @@ class ICacheFControlDriver(uvm_driver):
             await Timer(1, unit="ns")
 
             dut.stop_fillline_i.value = 0
-            dut.ifu_ready_i = 1
+            dut.ifu_ready_i.value = 1
 
     async def drive_fcontrol(self):
         dut = self.agent_config.dut
+
+        stop_fillline = False
+        ready_delay = 0
 
         while True:
             await FallingEdge(dut.clk)
             await ReadOnly()
 
-            accepted = int(dut.ic_ready_o.value) == 1 and int(dut.ifu_ready_i) == 1
+            accepted = int(dut.ic_ready_o.value) == 1 and int(dut.ifu_ready_i.value) == 1
+            ic_ready = int(dut.ic_ready_o.value)
 
             await RisingEdge(dut.clk)
             await Timer(1, unit="ns")
@@ -62,13 +66,14 @@ class ICacheFControlDriver(uvm_driver):
 
                 fcontrol = await self.seq_item_port.get_next_item()
                 self.fcontrol_active = True
-                
+
+                stop_fillline = fcontrol.stop_fillline
                 ready_delay = fcontrol.ready_delay
 
-            elif int(dut.ic_ready_o.value) == 1 and ready_delay > 0:
+            elif ic_ready == 1 and ready_delay > 0:
                 ready_delay -= 1
 
-            dut.stop_fillline_i.value = fcontrol.stop_fillline
+            dut.stop_fillline_i.value = int(stop_fillline)
             dut.ifu_ready_i.value = int(ready_delay == 0)
 
     async def reset_watch(self):

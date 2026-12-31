@@ -26,7 +26,7 @@ class ICacheCommandAgent(uvm_agent):
             self.driver.agent_config = self.agent_config
 
         self.monitor = ICacheCommandMonitor.create("monitor", self)
-        self.monitor.agent_config.connect(self.sequencer.seq_item_export)
+        self.monitor.agent_config = self.agent_config
 
         self.cmd_mon_ap = uvm_analysis_port("cmd_mon_ap", self)
 
